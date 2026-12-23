@@ -133,3 +133,13 @@ def test_tool_reports_a_broken_comment(capsys, monkeypatch):
     out = capsys.readouterr().out
     assert "25 of 25 comments" in out
     assert "#228 show link or picture: " in out
+
+
+@pytest.mark.parametrize("number", [
+    0x034F, 0x115F, 0x1160, 0x17B4, 0x17B5, 0x180B, 0x180C, 0x180D, 0x180F,
+    0x3164, 0xFE00, 0xFE0F, 0xFFA0, 0xE0100, 0xE01EF,
+])
+def test_checker_finds_a_character_that_shows_nothing(number):
+    lines = list(GOOD)
+    lines[6] += chr(number)
+    assert broken("\n".join(lines), LABELS) == ["an invisible character"]

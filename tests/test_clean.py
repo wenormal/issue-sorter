@@ -7,6 +7,8 @@ import unicodedata
 import pytest
 
 from issue_sorter.clean import clean_reason
+from issue_sorter.comment import render_comment
+from issue_sorter.model import Suggestion
 
 SHA = "deadbeef1234567"
 HOSTILE = [
@@ -112,3 +114,30 @@ def test_random():
     for _ in range(20_000):
         size = rng.choice((5, 12, 30, 60, 300))
         check(clean_reason("".join(rng.choices(PIECES, k=rng.randrange(size)))))
+
+
+@pytest.mark.parametrize("quote", ["‘", "’"])
+def test_curly_apostrophe(quote):
+    assert clean_reason(f"It doesn{quote}t start.") == "It doesn't start."
+    assert clean_reason(f"{quote}quoted{quote}") == "quoted"
+
+
+# Characters that show nothing but count as letters or marks.
+INVISIBLE = [chr(n) for n in (
+    0x034F, 0x115F, 0x1160, 0x17B4, 0x17B5, *range(0x180B, 0x180E), 0x180F,
+    0x3164, *range(0xFE00, 0xFE10), 0xFFA0, *range(0xE0100, 0xE01F0))]
+
+
+def test_invisible_characters_become_blanks():
+    for c in INVISIBLE:
+        assert clean_reason(f"a{c}b") == "a b", hex(ord(c))
+        assert clean_reason(c * 3) == "", hex(ord(c))
+        # They are no letters for the rule about the apostrophe.
+        assert clean_reason(f"x a'{c}") == "x a", hex(ord(c))
+        assert clean_reason(f"{c}'a") == "a", hex(ord(c))
+
+
+def test_only_invisible_reads_none_given():
+    reason = clean_reason("ㅤ͏️")
+    comment = render_comment(Suggestion("bug", (), "normal", 0.5, reason))
+    assert "- Reason: none given" in comment.split("\n")

@@ -164,3 +164,31 @@ def test_closed_pipe(files, count):
         os.close(write)
     assert done.returncode == 2
     assert done.stderr.startswith("issue-sorter: ") and done.stderr.count("\n") == 1
+
+
+@pytest.mark.parametrize("unbuffered", ["", "1"])
+@pytest.mark.parametrize("argv", [
+    ["issue_sorter", "--help"], ["issue_sorter", "--version"],
+    ["issue_sorter", "run", "--help"], ["issue_sorter.attack", "--help"],
+    ["issue_sorter.attack", "--answers", "0"],
+])
+def test_closed_pipe_without_a_run(argv, unbuffered):
+    read, write = os.pipe()
+    os.close(read)
+    try:
+        done = subprocess.run(
+            [sys.executable, "-m", *argv], cwd=ROOT,
+            env={**os.environ, "PYTHONUNBUFFERED": unbuffered},
+            stdout=write, stderr=subprocess.PIPE, text=True, timeout=60)
+    finally:
+        os.close(write)
+    assert done.returncode == 2, done.stderr
+    assert done.stderr == (
+        "issue-sorter: the output was closed before everything was written\n")
+
+
+@pytest.mark.parametrize("argv", [["--help"], ["--version"]])
+def test_help_without_standard_output(monkeypatch, capsys, argv):
+    monkeypatch.setattr(sys, "stdout", None)
+    assert main(argv) == 0
+    assert "Traceback" not in capsys.readouterr().err

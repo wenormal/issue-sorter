@@ -66,6 +66,8 @@ def _json(text, path, where):
 def load_issues(path) -> list[Issue]:
     """Read a JSON array of issues, or one JSON object per line."""
     text = _read(path)
+    if not text.strip():  # a failed export, not an empty list
+        raise InputError(f"{path}: the file is empty")
     if text.lstrip().startswith("["):
         records = [(f"record {index}", record)
                    for index, record in enumerate(_json(text, path, "the file"), 1)]

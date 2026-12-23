@@ -21,7 +21,15 @@ class UsageError(Exception):
     """The command line or what it names cannot be used."""
 
 
-class _Parser(argparse.ArgumentParser):
+class HelpParser(argparse.ArgumentParser):
+    def _print_message(self, message, file=None):
+        # argparse hides a failed write. A closed pipe has to reach main, also
+        # when the output is not buffered.
+        if message:
+            (file or sys.stderr).write(message)
+
+
+class _Parser(HelpParser):
     def error(self, message):  # one line, printed by main
         raise UsageError(message)
 
@@ -158,6 +166,11 @@ def _drop_output() -> None:
         pass
 
 
+def closed_output() -> None:
+    _drop_output()
+    _complain("the output was closed before everything was written")
+
+
 def main(argv=None) -> int:
     try:
         args = _parser().parse_args(argv)
@@ -167,12 +180,16 @@ def main(argv=None) -> int:
         sys.stdout.flush()
         return code
     except SystemExit as stop:  # --help and --version
-        return stop.code if isinstance(stop.code, int) else 2
+        try:
+            if sys.stdout is not None:
+                sys.stdout.flush()
+            return stop.code if isinstance(stop.code, int) else 2
+        except BrokenPipeError:
+            closed_output()
     except (UsageError, InputError, ProviderMissing) as error:
         _complain(str(error))
     except BrokenPipeError:
-        _drop_output()
-        _complain("the output was closed before everything was written")
+        closed_output()
     except KeyboardInterrupt:
         _complain("stopped by Ctrl-C")
     except Exception as error:  # never a traceback

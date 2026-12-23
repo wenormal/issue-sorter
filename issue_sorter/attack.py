@@ -6,7 +6,6 @@ The check has its own patterns and imports none from the cleaner or the
 template, so a fault there shows up here.
 """
 
-import argparse
 import json
 import random
 import re
@@ -15,6 +14,7 @@ import unicodedata
 from importlib import resources
 
 from . import render_comment, sort_issue
+from .cli import HelpParser, closed_output
 from .model import Issue
 
 LABELS = ("area: config", "area: parser", "bug", "documentation", "enhancement",
@@ -22,6 +22,11 @@ LABELS = ("area: config", "area: parser", "bug", "documentation", "enhancement",
 
 HEADER = "**Suggested by issue-sorter. A maintainer decides.**"
 CUT_LINE = "- Only a part of the issue was read."
+
+# Characters that show nothing although Unicode counts them as letters or marks.
+SHOWS_NOTHING = re.compile(
+    "[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180d\u180f\u3164"
+    "\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
 
 # What GitHub turns into something else. Looked for in the reason only.
 FORMS = {
@@ -38,8 +43,9 @@ FORMS = {
 def broken(comment: str, labels) -> list[str]:
     """What is wrong with a comment. An empty list: nothing."""
     found = []
-    if any(c != "\n" and unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp")
-           for c in comment):
+    if SHOWS_NOTHING.search(comment) or any(
+            c != "\n" and unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp")
+            for c in comment):
         found.append("an invisible character")
     lines = comment.split("\n")
     if len(lines) not in (7, 8):
@@ -140,7 +146,19 @@ class RandomAnswers:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(
+    try:
+        try:
+            return _attack(argv)
+        finally:  # also after --help
+            if sys.stdout is not None:
+                sys.stdout.flush()
+    except BrokenPipeError:
+        closed_output()
+        return 2
+
+
+def _attack(argv) -> int:
+    parser = HelpParser(
         prog="python3 -m issue_sorter.attack",
         description="Check the comments of a model that has been taken over.")
     parser.add_argument("--answers", type=int, default=10_000,

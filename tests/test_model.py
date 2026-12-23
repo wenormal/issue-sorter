@@ -19,7 +19,6 @@ def test_array_and_lines_and_bom(tmp_path):
     for text in (json.dumps(records), lines, "\ufeff" + lines + "\r\n\n"):
         assert load_issues(write(tmp_path, text)) == want
     assert load_issues(write(tmp_path, "[]")) == []
-    assert load_issues(write(tmp_path, "")) == []
 
 
 @pytest.mark.parametrize("data", [
@@ -55,3 +54,14 @@ def test_labels(tmp_path):
 def test_bad_labels(tmp_path, data):
     with pytest.raises(InputError, match="in.json"):
         load_labels(write(tmp_path, data))
+
+
+@pytest.mark.parametrize("data", [b"", b"  \n\r\n\t\n", b"\xef\xbb\xbf", b"\xef\xbb\xbf\n"])
+def test_empty_file_is_refused(tmp_path, data):
+    path = tmp_path / "issues.json"
+    path.write_bytes(data)
+    with pytest.raises(InputError) as caught:
+        load_issues(path)
+    assert str(caught.value) == f"{path}: the file is empty"
+    path.write_text("[]\n", "utf-8")  # an empty list stays right
+    assert load_issues(path) == []
