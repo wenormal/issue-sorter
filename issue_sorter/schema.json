@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "labels", "priority", "confidence", "reason"],
+  "properties": {
+    "type": {"type": "string", "enum": ["bug", "feature", "question", "docs"]},
+    "labels": {"type": "array", "items": {"type": "string"}, "maxItems": 5, "uniqueItems": true},
+    "priority": {"type": "string", "enum": ["high", "normal", "low"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "reason": {"type": "string", "maxLength": 2000}
+  }
+}
