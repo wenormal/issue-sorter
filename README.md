@@ -8,7 +8,7 @@ Phase 1 of 5. Version v0.1.0. Early release: the parts listed under Works now ar
 
 ## Works now
 
-- `issue-sorter run` reads exported issues and prints one suggestion comment for each.
+- `issue-sorter run` reads exported issues and prints a suggestion comment for each, or says why there is none.
 - It works without a model, with fixed word lists, or with any program that answers a prompt.
 - An answer is one small JSON object. Every field is checked, and nothing is repaired or guessed.
 - Labels come only from the list you give. An answer with any other label is refused.
@@ -94,8 +94,8 @@ You see two issues sorted, then a model that a hostile issue has taken over, and
 Your own repository, with GitHub's `gh` command:
 
 ```bash
-gh issue list --json number,title,body > issues.json
-gh label list --json name,description > labels.json
+gh issue list --limit 1000 --json number,title,body > issues.json
+gh label list --limit 1000 --json name,description > labels.json
 python3 -m issue_sorter run --issues issues.json --labels labels.json
 ```
 
@@ -125,7 +125,7 @@ suggest  the checked values go into a fixed comment
 
 ## Design choices
 
-- The model gets text and gives text, because a model without tools cannot be talked into using one.
+- The model is given text and asked for text, never handed a tool, because a tool it does not have cannot be misused.
 - The comment is a fixed template, because text from a stranger must not turn into a link or call people.
 - The reason keeps only harmless characters, because a list of bad patterns always misses one.
 - A wrong answer is asked for once more and then dropped, because no suggestion is better than a repaired one.
@@ -142,12 +142,13 @@ One-page summary: [docs/QUICKTEACH.md](docs/QUICKTEACH.md).
 ## Limits
 
 - It prints and never writes to GitHub. Labels and comments are yours to add.
-- A hostile issue can still win a wrong type, a wrong label from your own list or a misleading plain sentence. That is why a person decides.
+- A hostile issue can still win a wrong type, priority or confidence, a wrong label from your own list or a misleading plain sentence. That is why a person decides.
 - Leave labels that only a person should give out of `labels.json`.
 - The word lists are English and simple.
-- Dots, slashes and hyphens leave the reason, so `parser.py` reads "parser py" there.
+- Dots inside names, slashes and hyphens leave the reason, so `parser.py` reads "parser py" there.
+- A word such as TICKET26 stays in the reason. If your repository links such words by a rule of its own, it becomes a link.
 - At most 8,000 characters of an issue are read. When more were there, the comment says so.
-- The program you name with `--model-command` runs with your rights.
+- The program you name with `--model-command` runs with your rights, so give it no tools. This option works on macOS and Linux, not on Windows.
 
 ## Tests and proof
 
@@ -155,7 +156,7 @@ One-page summary: [docs/QUICKTEACH.md](docs/QUICKTEACH.md).
 make test
 ```
 
-The CI badge above runs the same target on Linux with Python 3.10 and 3.12. On a Mac the tests run before each release, with Python 3.12 only. What each claim rests on: [CLAIMS.md](CLAIMS.md).
+It needs `pytest` and `PyYAML`. The CI badge above runs the same target on Linux with Python 3.10 and 3.12. On a Mac the tests run before each release, with Python 3.12 only. What each claim rests on: [CLAIMS.md](CLAIMS.md).
 
 ## Releases
 

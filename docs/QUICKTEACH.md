@@ -48,7 +48,7 @@ No model runs in this check. The answers are written for this repository.
 
 ## 4. Choices and why
 
-- The model gets text and gives text, because a model without tools cannot be talked into using one.
+- The model is given text and asked for text, never handed a tool, because a tool it does not have cannot be misused.
 - The comment is a fixed template, because text from a stranger must not turn into a link or call people.
 - The reason keeps only harmless characters, because a list of bad patterns always misses one.
 - A wrong answer is asked for once more and then dropped, because no suggestion is better than a repaired one.

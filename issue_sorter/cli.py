@@ -72,10 +72,11 @@ def _parser() -> argparse.ArgumentParser:
                     "Exit code 0: every issue has a suggestion. 1: at least "
                     "one has none. 2: an error.")
     run.add_argument("--issues", required=True, metavar="FILE",
-                     help="from: gh issue list --json number,title,body")
+                     help="from: gh issue list --limit 1000 --json "
+                          "number,title,body")
     run.add_argument("--labels", required=True, metavar="FILE",
-                     help="the allowed labels, from: gh label list --json "
-                          "name,description")
+                     help="the allowed labels, from: gh label list --limit "
+                          "1000 --json name,description")
     run.add_argument("--issue", type=int, metavar="N",
                      help="sort only the issue with this number")
     run.add_argument("--model-command", metavar='"PROGRAM ARGS"',
