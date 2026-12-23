@@ -1,0 +1,10 @@
+[
+  {"name": "bug", "description": "Something does not work"},
+  {"name": "enhancement", "description": "A wish for something new or better"},
+  {"name": "question", "description": "Somebody asks how to do something"},
+  {"name": "documentation", "description": "The docs are wrong or missing"},
+  {"name": "area: config", "description": "Settings and config files"},
+  {"name": "area: report", "description": "Reports and export"},
+  {"name": "area: install", "description": "Setup and packaging"},
+  {"name": "good first issue", "description": "Small and well described"}
+]
