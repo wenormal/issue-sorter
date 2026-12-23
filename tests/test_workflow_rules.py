@@ -88,7 +88,7 @@ def test_shipped_ci_matrix_and_steps():
     text = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     for needle in ("runs-on: ubuntu-latest", '"3.10"', '"3.12"', "make test"):
         assert needle in text
-    assert "macos" not in text  # README says where the tests run on a Mac
+    assert "macos" not in text  # README says that CI does not run on macOS
 
 
 def test_quiet_fixture_is_quiet():

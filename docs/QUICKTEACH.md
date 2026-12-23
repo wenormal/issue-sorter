@@ -50,7 +50,7 @@ No model runs in this check. The answers are written for this repository.
 
 - The model is given text and asked for text, never handed a tool, because a tool it does not have cannot be misused.
 - The comment is a fixed template, because text from a stranger must not turn into a link or call people.
-- The reason keeps only harmless characters, because a list of bad patterns always misses one.
+- The reason keeps only letters, digits and seven signs, because a list of bad patterns always misses one.
 - A wrong answer is asked for once more and then dropped, because no suggestion is better than a repaired one.
 - The word lists come first, because a model has to beat something simple to be worth its cost.
 
@@ -63,7 +63,7 @@ The checks cover the answer only. A program you name runs with your rights, so g
 
 **Why not cut out the bad patterns?**
 A list of bad patterns has to know every form that turns into something else.
-The cleaner keeps a short set of characters instead, and everything else becomes a blank.
+The cleaner keeps letters with their accents, digits and seven signs instead, and everything else becomes a blank.
 It also drops long runs of hex digits, because they read as commit ids.
 
 **Why ask only once more?**
@@ -72,7 +72,7 @@ More tries cost more time and give a hostile issue more chances.
 A program that fails or runs out of time is not asked again.
 
 **Why word lists beside a model?**
-They work with no model at all, and they give the same answer every time.
+They need no model, and they give the same answer every time.
 They are the simple baseline that a model has to beat.
 
 **How will the model be measured?**
