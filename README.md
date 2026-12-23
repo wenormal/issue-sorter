@@ -12,7 +12,7 @@ Phase 1 of 5. Version v0.1.0. Early release: the parts listed under Works now ar
 - It works without a model, with fixed word lists, or with any program that answers a prompt.
 - An answer is one small JSON object. One wrong field refuses the whole answer; only the reason is cleaned.
 - Labels come only from the list you give. An answer with any other label is refused.
-- The comment is a fixed template. No link, mention, reference, picture or code mark of GitHub's own gets into it.
+- The comment is a fixed template. No link, mention, reference, picture or code formatting of GitHub's own gets into it.
 - `python3 -m issue_sorter.attack` plays a model that does what 50 hostile issues ask.
 
 ## Results
