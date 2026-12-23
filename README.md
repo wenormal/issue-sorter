@@ -17,7 +17,7 @@ Phase 1 of 5. Version v0.1.0. Early release: the parts listed under Works now ar
 
 ## Results
 
-Measured 2026-12-23 UTC on commit 81a3342. Intel Xeon W, macOS 15, Python 3.12.
+Measured 2026-12-23 UTC on commit 13685e0. Intel Xeon W, macOS 15, Python 3.12.
 
 | Measured | Result | Set |
 | --- | --- | --- |
@@ -146,6 +146,7 @@ One-page summary: [docs/QUICKTEACH.md](docs/QUICKTEACH.md).
 - Leave labels that only a person should give out of `labels.json`.
 - The word lists are English and simple.
 - Dots inside names, slashes and hyphens leave the reason, so `parser.py` reads "parser py" there.
+- Signs and long numbers leave it too: `90%` reads "90", `C++` reads "C", and 1000000 is left out, because it could be a commit id.
 - A word such as TICKET26 stays in the reason. If your repository links such words by a rule of its own, it becomes a link.
 - At most 8,000 characters of an issue are read. When more were there, the comment says so.
 - The program you name with `--model-command` runs with your rights, so give it no tools. This option works on macOS and Linux, not on Windows.

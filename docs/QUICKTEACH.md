@@ -28,7 +28,7 @@ It writes nothing to GitHub.
 
 ## 3. The numbers
 
-Measured 2026-12-23 UTC on commit 81a3342. Intel Xeon W, macOS 15, Python 3.12.
+Measured 2026-12-23 UTC on commit 13685e0. Intel Xeon W, macOS 15, Python 3.12.
 
 | Measured | Result | Set |
 | --- | --- | --- |
